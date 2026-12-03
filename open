@@ -1,5 +1,5 @@
 #!/bin/bash
-# xdg-open: in WSL, xdg-open is provided by user because wslview is deprecated.
+# (xdg-)open: in WSL, (xdg-)open is provided by user because wslview is deprecated.
 
 set -o errexit
 set -o nounset
