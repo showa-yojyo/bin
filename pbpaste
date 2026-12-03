@@ -1,0 +1,8 @@
+#!/bin/bash
+# pbpaste: WIP
+
+set -o errexit
+set -o nounset
+set -o pipefail
+
+/mnt/c/Program\ Files/PowerShell/7/pwsh.exe -NoProfile -Command Get-Clipboard | tr -d "\r"

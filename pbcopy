@@ -1,0 +1,8 @@
+#!/bin/bash
+# pbcopy: WIP
+
+set -o errexit
+set -o nounset
+set -o pipefail
+
+/mnt/c/Windows/System32/clip.exe
