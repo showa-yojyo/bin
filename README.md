@@ -8,7 +8,7 @@ title: README
 
 ## What this repository is
 
-This repository backs up the scripts in `$HOME/bin`. It currently contains
+This repository backs up the scripts in `~/.local/bin`. It currently contains
 Python, Bash, and PowerShell scripts for personal command-line workflows.
 
 ## Installation
