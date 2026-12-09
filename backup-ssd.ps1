@@ -1,3 +1,4 @@
+#Requires -Version7
 <#
 .SYNOPSIS
     A backup script of robocopy version.

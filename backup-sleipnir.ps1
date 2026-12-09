@@ -1,3 +1,4 @@
+#Requires -Version7
 <#
 .SYNOPSIS
     A backup script for Sleipnir 6

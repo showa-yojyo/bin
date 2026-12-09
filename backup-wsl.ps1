@@ -1,3 +1,4 @@
+#Requires -Version7
 <#
 .SYNOPSIS
     Export the WSL distribution to a VHDX file.
