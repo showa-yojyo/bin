@@ -267,7 +267,7 @@ def create_game_record(context: ScoreSheet) -> GameStats:
         finished_at="",
         rounds=[],
         players=("",) * 4,
-        result=[Place(player="", points=0)] * 4,
+        result=[Place(player="", points=0) for _ in range(4)],
         started_at="",
     )
     games.append(game)

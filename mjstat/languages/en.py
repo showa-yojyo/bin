@@ -51,8 +51,14 @@ yaku_names = (
 tmpl_summary = """Reference period:  {{started_at}} - {{finished_at}}
 Players            {% for p in data %}{{p.name}} {% endfor %}
 Number of matches  {{count_games}}
-Number of rounds   {{data[0].count_hands}}
+Number of rounds   {{data[0].count_rounds}}
 
+"""
+
+tmpl_chart = """Place distribution (# 1st, = 2nd, - 3rd, . 4th) / Mean place / Player
+{% for p in data|sort(attribute="mean_placing") if p.placing_distr|sum -%}
+|{{p.placing_distr|placing_bar}}|  {{p.mean_placing|format_float}}  {{p.name}}
+{% endfor %}
 """
 
 tmpl_fundamental = """Placing data
