@@ -55,6 +55,12 @@ tmpl_summary = """集計期間           {{started_at}} - {{finished_at}}
 
 """
 
+tmpl_chart = """着順分布 (# 1位, = 2位, - 3位, . 4位) / 平均着順 / プレイヤー
+{% for p in data|sort(attribute="mean_placing") if p.placing_distr|sum -%}
+|{{p.placing_distr|placing_bar}}|  {{p.mean_placing|format_float}}  {{p.name}}
+{% endfor %}
+"""
+
 tmpl_fundamental = """着順データ
   着順頻度         {% for p in data %}{{p.placing_distr|join('-')}}  {% endfor %}
   トップ率         {% for p in data %}{{p.first_placing_rate|format_percentage}}  {% endfor %}

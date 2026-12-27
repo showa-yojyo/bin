@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from itertools import product
+from itertools import accumulate, product
 from types import ModuleType
 from typing import TYPE_CHECKING, TypedDict, cast
 
@@ -71,6 +71,7 @@ class MJScoreWriter:
         sheet = self.score_sheet
         settings = sheet["settings"]
         target_player = settings.target_player
+        chart = getattr(settings, "chart", False)
 
         player_names: Collection[str]
         if target_player == "all":
@@ -85,14 +86,12 @@ class MJScoreWriter:
         player_stats_list: Final = create_player_stats(sheet, *player_names)
 
         evaluators: list[EvaluatorType] = []
+        if settings.fundamental or chart:
+            evaluators.append(evaluate_placing)
         if settings.fundamental:
-            evaluators.extend((
-                evaluate_placing,
-                evaluate_winning,
-                evaluate_losing,
-                evaluate_riichi,
-                evaluate_melding,
-            ))
+            evaluators.extend(
+                (evaluate_winning, evaluate_losing, evaluate_riichi, evaluate_melding)
+            )
         if settings.yaku:
             evaluators.append(evaluate_yaku_frequency)
 
@@ -101,7 +100,11 @@ class MJScoreWriter:
 
         self.parts = Parts(
             player_data=player_stats_list,
-            options=dict(fundamental=settings.fundamental, yaku=settings.yaku),
+            options={
+                "fundamental": settings.fundamental,
+                "yaku": settings.yaku,
+                "chart": chart,
+            },
         )
 
 
@@ -115,11 +118,24 @@ def format_percentage(val: float) -> str:
     return f"{val:.2%}"
 
 
+def placing_bar(counts: list[int]) -> str:
+    """Plot places from first to last, rounding cumulative widths to fit 32 columns."""
+    total = sum(counts)
+    if not total:
+        return " " * 32
+    bar = ""
+    for symbol, count in zip("#=-.", accumulate(counts)):
+        end = round(32 * count / total)
+        bar += symbol * (end - len(bar))
+    return bar
+
+
 def fill_template(
     player_stats: MutableSequence[PlayerStats],
     lang: ModuleType,
     fundamental: bool,
     yaku: bool,
+    chart: bool = False,
 ) -> str:
     """Build long text which shows the statistics of the target player(s)."""
 
@@ -131,6 +147,7 @@ def fill_template(
     env.filters.update(
         format_float=format_float,
         format_percentage=format_percentage,
+        placing_bar=placing_bar,
     )
 
     output_text = env.from_string(lang.tmpl_summary).render(
@@ -139,6 +156,9 @@ def fill_template(
         finished_at=target_games[-1]["finished_at"],
         data=player_stats,
     )
+
+    if chart:
+        output_text += env.from_string(lang.tmpl_chart).render(data=player_stats)
 
     if fundamental:
         output_text += env.from_string(lang.tmpl_fundamental).render(data=player_stats)

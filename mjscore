@@ -16,7 +16,8 @@ Usage:
   mjscore.py [--help] [--version]
   mjscore.py [--today] [--verbose] [--input <FILE> ...]
     [-l | --language <langspec>]
-    [-T | --target <playerspec>]
+    [-T | --target-player <playerspec>]
+    [--chart]
     [-c | --config <FILE>]
 """
 
@@ -110,9 +111,13 @@ def read_settings(
     "-T",
     "--target-player",
     type=str,
-    default="あなた",
     metavar="NAME",
     help="specify the target player of statistics",
+)
+@click.option(
+    "--chart",
+    is_flag=True,
+    help="plot place distributions for all players unless -T selects one",
 )
 @click.option(
     "-F",
@@ -133,13 +138,13 @@ def read_settings(
     expose_value=False,
     help="path to config file",
 )
-@click.pass_context
-def main(ctx: click.Context, /, *args: str, **kwargs: str) -> int:
+def main(*args: str, **kwargs: str) -> int:
     """A simple parser for mjscore.txt.
 
     \b
     Examples:
     mjscore -F --today /path/to/mjscore.txt
+    mjscore --chart /path/to/mjscore.txt
     \b
     Debug Examples:
     mjscore -D
@@ -148,11 +153,11 @@ def main(ctx: click.Context, /, *args: str, **kwargs: str) -> int:
     mjscore -D -F -T all
     """
 
-    if ctx.default_map:
-        kwargs.update(ctx.default_map)
-
+    # Click has already applied and converted the defaults from mjscore.conf.
     mjscore = args or kwargs.get("input", "")
     nskwargs = Namespace(**kwargs)
+    if nskwargs.target_player is None:
+        nskwargs.target_player = "all" if nskwargs.chart else "あなた"
     sources: list[Input] = []
 
     if nskwargs.debug:
